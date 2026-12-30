@@ -74,6 +74,12 @@ label input,label textarea,label select{display:block;width:100%;margin-top:4px;
 #gate h1{font-size:34px}#gate p{margin:0;max-width:30em}
 #gate button{color:var(--ink)}
 #toast{position:fixed;z-index:50;left:50%;bottom:32px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;max-width:calc(100vw - 32px);width:max-content;font-size:15px}
+.gap{padding:6px 20px 6px 64px;font-size:14px;color:var(--sub);border-bottom:1px solid var(--line)}
+.sum{padding:14px 20px;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{flex:1;border:0;border-radius:0;padding:0 4px;font-size:15px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.sum .big{font-size:30px;font-weight:800;line-height:1.2;margin:14px 0 2px}.sum dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:10px 0 0;font-size:15px}.sum dd{margin:0;text-align:right;font-weight:600}
+.cost{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 20px}
+.cost b{font-size:16px}.cost .won{font-weight:700;text-align:right}.cost small{grid-column:1/-1;font-size:14px;color:var(--sub);overflow-wrap:anywhere}
 #grip{display:none}
 button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media(max-width:800px){
@@ -149,6 +155,24 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   <div class="row"><span class="sp"></span><button type="button" data-close>취소</button><button class="main">저장</button></div>
 </form></dialog>
 
+<dialog id="cedit"><form id="ceditf">
+  <h2 id="ceh">비용 추가</h2>
+  <label>항목<input id="cname" required autocomplete="off"></label>
+  <div class="two"><label>단가<input id="cprice" type="number" inputmode="decimal" min="0" step="any" placeholder="미정이면 비워 두기"></label><label>통화<select id="ccur"><option>NT$</option><option>원</option></select></label></div>
+  <div class="two"><label>수량 기준<select id="cqty"><option value="each">인원수만큼</option><option value="family">가족 수만큼</option><option value="num">직접 입력</option></select></label><label>직접 입력 수량<input id="cnum" type="number" inputmode="decimal" min="0" step="any"></label></div>
+  <label>구분<select id="cmust"><option value="1">필수</option><option value="">선택</option></select></label>
+  <label>메모<textarea id="cmemo" rows="3"></textarea></label>
+  <div class="row"><button type="button" id="cdel">삭제</button><span class="sp"></span><button type="button" data-close>취소</button><button class="main">저장</button></div>
+</form></dialog>
+
+<dialog id="cset"><form id="csetf">
+  <h2>인원과 환율</h2>
+  <div class="two"><label>총 인원<input id="cpeople" type="number" inputmode="numeric" min="1" required></label><label>가족당 인원<input id="cfamily" type="number" inputmode="numeric" min="1" required></label></div>
+  <label>환율 (NT$1 = 원)<input id="crate" type="number" inputmode="decimal" min="0.01" step="any" required></label>
+  <label>환율 메모<input id="cnote"></label>
+  <div class="row"><span class="sp"></span><button type="button" data-close>취소</button><button class="main">저장</button></div>
+</form></dialog>
+
 <div id="gate" hidden></div>
 <div id="toast" role="status" hidden></div>
 
@@ -169,7 +193,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const EMPTY = {title:'우리 여행', start:'', end:'', mapsKey:'', places:[]};
 
-let trip = null, token = '', canEdit = false, tab = null, sel = null, way = null, store = null, unsub = null, editing = null, picked = null, memoing = null, draft = '';
+let trip = null, token = '', canEdit = false, tab = null, sel = null, way = null, store = null, unsub = null, editing = null, picked = null, memoing = null, draft = '', costs = null, costErr = false, scope = 'one', costing = null;
 
 /* ── 공통 ── */
 let toastT;
@@ -185,10 +209,10 @@ function dayLabel(k){ const [y,m,d] = k.split('-').map(Number); return `${m}/${d
 function color(p){ const i = days().indexOf(p.day); return i < 0 ? NONE : COLORS[i % COLORS.length]; }
 function ofDay(k){ return trip.places.filter(p => k === 'none' ? !days().includes(p.day) : p.day === k).sort((a,b) => (a.time||'99').localeCompare(b.time||'99')); }
 function groups(){ return [...days(), 'none'].map(k => [k, ofDay(k)]); }
-function shown(){ return tab === 'all' ? groups().flatMap(g => g[1]) : ofDay(tab); }
+function shown(){ return tab === 'all' || tab === 'cost' ? groups().flatMap(g => g[1]) : ofDay(tab); }
 function numberOf(p){ return ofDay(days().includes(p.day) ? p.day : 'none').indexOf(p) + 1; }
 const query = p => p.q || p.name;
-const span = p => p.time && p.end ? `${p.time}~${p.end}` : p.time || (p.end ? `~${p.end}` : '');
+const span = p => p.time && p.end && p.end !== p.time ? `${p.time}~${p.end}` : p.time || (p.end ? `~${p.end}` : '');
 
 /* ── 휴대폰: 일정 창 올리고 내리기 ── */
 const phone = matchMedia('(max-width:800px)');
@@ -218,7 +242,9 @@ function sheet(n){ level = n; document.body.style.setProperty('--sheet', Math.ro
 async function openStore(){
   if (LOCAL) return {
     save: async t => localStorage.setItem('trip-map', JSON.stringify(t)),
-    load: () => { try { return JSON.parse(localStorage.getItem('trip-map')); } catch { return null; } }
+    load: () => { try { return JSON.parse(localStorage.getItem('trip-map')); } catch { return null; } },
+    getCosts: async () => JSON.parse(localStorage.getItem('trip-costs')),
+    setCosts: async c => localStorage.setItem('trip-costs', JSON.stringify(c))
   };
   const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
   const [A, U, F] = await Promise.all(['app','auth','firestore'].map(n => import(`${V}firebase-${n}.js`)));
@@ -227,6 +253,8 @@ async function openStore(){
   return {
     save: t => F.setDoc(ref(token), {...t, updated: Date.now()}),
     watch: (id, ok, bad) => F.onSnapshot(ref(id), s => ok(s.exists() ? s.data() : null), bad),
+    getCosts: async () => { const d = await F.getDoc(F.doc(db, 'costs', 'main')); return d.exists() ? d.data() : null; },   // 편집자만 읽을 수 있는 별도 문서
+    setCosts: c => F.setDoc(F.doc(db, 'costs', 'main'), c),
     login: () => U.signInWithPopup(auth, new U.GoogleAuthProvider()),
     logout: () => U.signOut(auth),
     onUser: fn => U.onAuthStateChanged(auth, fn),
@@ -238,6 +266,18 @@ const newToken = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => 
 const clean = t => ({...EMPTY, ...t, places: (Array.isArray(t?.places) ? t.places : []).map(p => ({
   id: String(p.id || newToken().slice(0,8)), name: String(p.name||''), q: String(p.q||''), zh: String(p.zh||''), day: String(p.day||''), time: String(p.time||''), end: String(p.end||''), memo: String(p.memo||''),
   lat: Number.isFinite(p.lat) ? p.lat : null, lng: Number.isFinite(p.lng) ? p.lng : null }))});
+const num = (v, d = null) => v === '' || v == null || !Number.isFinite(+v) ? d : +v;
+const cleanCosts = c => ({people: num(c?.people, 8), family: num(c?.family, 4), rate: num(c?.rate, 40), note: String(c?.note||''), items: (Array.isArray(c?.items) ? c.items : []).map(i => ({
+  id: String(i.id || newToken().slice(0,8)), name: String(i.name||''), price: num(i.price), cur: i.cur === '원' ? '원' : 'NT$', qty: ['each','family'].includes(i.qty) ? i.qty : num(i.qty, 1), must: !!i.must, memo: String(i.memo||'') }))});
+async function loadCosts(){
+  if (!canEdit){ costs = null; return; }
+  try { costs = cleanCosts(await store.getCosts()); costErr = false; } catch (e){ console.error(e); costs = null; costErr = true; }
+}
+async function saveCosts(next){
+  const before = costs; costs = cleanCosts(next); render();
+  try { await store.setCosts(costs); costErr = false; render(); return true; }
+  catch (e){ console.error(e); costs = before; costErr = !before; render(); toast('비용을 저장하지 못했어요. Firestore 규칙에 비용 부분이 게시됐는지 확인해 주세요.'); return false; }
+}
 async function save(next){
   const before = trip; trip = clean(next); render();
   try { await store.save(trip); return true; }
@@ -337,25 +377,64 @@ function row(p){
   ${canEdit && memoing===p.id ? `<textarea class="memoin" id="memoin" rows="4" aria-label="${esc(p.name)} 메모" placeholder="예: 웨이팅 있음, 현금만 가능">${esc(draft)}</textarea><div class="row memorow"><button class="main" data-memosave="${esc(p.id)}">메모 저장</button><button data-do="memocancel">취소</button></div>` : p.memo?`<p class="memo">${esc(p.memo)}</p>`:''}
   <div class="acts"><button class="text" data-way="${esc(p.id)}">가는 길</button><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query(p))}" target="_blank" rel="noopener">앱으로 열기</a>${canEdit?`<button class="text" data-memo="${esc(p.id)}">${p.memo?'메모 수정':'메모 쓰기'}</button><button class="text" data-edit="${esc(p.id)}">편집</button>`:''}</div></div></div>`;
 }
+const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+function gap(a, b){
+  if (!a || !b.time || !(a.end || a.time)) return '';
+  const n = a.end ? mins(b.time) - mins(a.end) : 0; if (n <= 0) return '';
+  return `<div class="gap">이동 ${n >= 60 ? `${Math.floor(n/60)}시간${n%60 ? ' ' : ''}` : ''}${n%60 ? `${n%60}분` : ''}</div>`;
+}
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+function costSum(i){ const q = i.qty === 'each' ? costs.people : i.qty === 'family' ? Math.ceil(costs.people / costs.family) : i.qty; const t = (i.price || 0) * q; return {q, won: i.cur === '원' ? t : t * costs.rate, cash: i.cur === '원' ? 0 : t}; }
+function costView(){
+  if (!costs) return `<p class="empty">${costErr ? '비용을 읽을 수 없어요. Firestore 규칙에 비용 부분을 추가해 게시한 뒤 새로고침해 주세요.' : '불러오는 중이에요.'}</p>`;
+  const k = scope === 'one' ? 1 / costs.people : scope === 'family' ? costs.family / costs.people : 1;
+  const add = (l, f) => l.reduce((a, i) => a + costSum(i)[f], 0) * k, must = costs.items.filter(i => i.must), opt = costs.items.filter(i => !i.must);
+  const line = i => { const c = costSum(i); return `<button class="cost" data-cost="${esc(i.id)}"><b>${esc(i.name)}</b><span class="won">${i.price == null ? '미정' : c.q === 0 ? '해당 시' : fmt(c.won * k) + '원'}</span>
+    <small>${i.price == null ? '' : `${i.cur === '원' ? fmt(i.price) + '원' : 'NT$' + fmt(i.price)} × ${c.q}${i.memo ? ' · ' : ''}`}${esc(i.memo)}</small></button>`; };
+  return `<div class="sum"><div class="seg">${[['one','1인'],['family',`가족 ${costs.family}인`],['all',`전체 ${costs.people}인`]].map(([v,l]) => `<button data-scope="${v}" aria-pressed="${v===scope}">${l}</button>`).join('')}</div>
+    <div class="big">${fmt(add(must,'won'))}원</div><div>필수 비용</div>
+    <dl><dt>선택 비용</dt><dd>${fmt(add(opt,'won'))}원</dd><dt>모두 더하면</dt><dd>${fmt(add(costs.items,'won'))}원</dd><dt>현지 현금 (필수만)</dt><dd>NT$${fmt(add(must,'cash'))}</dd><dt>현지 현금 (선택까지)</dt><dd>NT$${fmt(add(costs.items,'cash'))}</dd></dl>
+    <p class="hint">나에게만 보여요. NT$1 = ${costs.rate}원${costs.note ? ' · ' + esc(costs.note) : ''}</p><button class="text" data-do="cset" style="margin-left:-8px">인원·환율 바꾸기</button></div>
+    ${must.length ? `<h2>필수</h2>${must.map(line).join('')}` : ''}${opt.length ? `<h2>선택</h2>${opt.map(line).join('')}` : ''}`;
+}
+function openCost(i){
+  costing = i; $('ceh').textContent = i ? '비용 편집' : '비용 추가'; $('cdel').hidden = !i;
+  $('cname').value = i?.name || ''; $('cprice').value = i?.price ?? ''; $('ccur').value = i?.cur || 'NT$'; $('cqty').value = typeof i?.qty === 'number' ? 'num' : i?.qty || 'each'; $('cnum').value = typeof i?.qty === 'number' ? i.qty : ''; $('cmust').value = !i || !i.must ? '' : '1'; $('cmemo').value = i?.memo || '';
+  $('cnum').parentElement.hidden = $('cqty').value !== 'num'; $('cedit').showModal();
+}
+$('cqty').onchange = () => { $('cnum').parentElement.hidden = $('cqty').value !== 'num'; };
+$('ceditf').onsubmit = async e => {
+  e.preventDefault();
+  const n = {id: costing?.id || newToken().slice(0,8), name: $('cname').value.trim(), price: $('cprice').value, cur: $('ccur').value, qty: $('cqty').value === 'num' ? ($('cnum').value || 1) : $('cqty').value, must: !!$('cmust').value, memo: $('cmemo').value.trim()};
+  if (await saveCosts({...costs, items: costing ? costs.items.map(x => x.id === n.id ? n : x) : [...costs.items, n]})) $('cedit').close();
+};
+$('cdel').onclick = async () => { const id = costing.id; if (!$('cdel').dataset.ok){ $('cdel').dataset.ok = 1; $('cdel').textContent = '한 번 더 누르면 삭제'; setTimeout(() => { delete $('cdel').dataset.ok; $('cdel').textContent = '삭제'; }, 3000); return; }
+  if (await saveCosts({...costs, items: costs.items.filter(x => x.id !== id)})) $('cedit').close(); };
+$('csetf').onsubmit = async e => { e.preventDefault(); if (await saveCosts({...costs, people: $('cpeople').value, family: $('cfamily').value, rate: $('crate').value, note: $('cnote').value.trim()})) $('cset').close(); };
 function render(){
   if (!trip) return;
   const ds = days();
-  if (tab == null || !['all','none',...ds].includes(tab)){ const t = ymd(new Date()); tab = ds.includes(t) ? t : ds.reduce((a,k) => ofDay(k).length > ofDay(a).length ? k : a, ds[0] || 'all'); }
+  if (tab == null || ![...(canEdit ? ['cost'] : []),'all','none',...ds].includes(tab)){ const t = ymd(new Date()); tab = ds.includes(t) ? t : ds.reduce((a,k) => ofDay(k).length > ofDay(a).length ? k : a, ds[0] || 'all'); }
   document.title = trip.title; $('title').textContent = trip.title;
   $('dates').textContent = ds.length ? `${dayLabel(ds[0])} ~ ${dayLabel(ds.at(-1))}` : '';
-  $('tabs').innerHTML = [['all','전체'], ...ds.map(k => [k, dayLabel(k)]), ['none','날짜 미정']].map(([k,l]) => `<button data-tab="${k}" aria-pressed="${k===tab}">${l}</button>`).join('');
+  $('tabs').innerHTML = [['all','전체'], ...ds.map(k => [k, dayLabel(k)]), ['none','날짜 미정'], ...(canEdit ? [['cost','비용']] : [])].map(([k,l]) => `<button data-tab="${k}" aria-pressed="${k===tab}">${l}</button>`).join('');
   const gs = tab === 'all' ? groups().filter(g => g[1].length) : [[tab, ofDay(tab)]];
-  $('list').innerHTML = gs.some(g => g[1].length)
-    ? gs.map(([k,g]) => `${tab==='all'?`<h2>${k==='none'?'날짜 미정':dayLabel(k)}</h2>`:''}${g.map(row).join('')}`).join('')
+  if (tab === 'cost') $('list').innerHTML = costView();
+  else $('list').innerHTML = gs.some(g => g[1].length)
+    ? gs.map(([k,g]) => `${tab==='all'?`<h2>${k==='none'?'날짜 미정':dayLabel(k)}</h2>`:''}${g.map((p,i) => gap(g[i-1], p) + row(p)).join('')}`).join('')
     : `<p class="empty">아직 넣은 장소가 없어요.${canEdit?' 아래 장소 추가를 눌러 보세요.':''}</p>`;
   $('foot').innerHTML = canEdit
-    ? `<button class="main" data-do="add">장소 추가</button>${LOCAL?'':`<button data-do="share">${phone.matches && navigator.share ? '공유' : '링크 복사'}</button>`}<button data-do="set">설정</button>${LOCAL?'<span class="hint">연습 모드: 이 컴퓨터에만 저장돼요</span>':'<button class="text" data-do="logout">로그아웃</button>'}`
+    ? `${tab === 'cost' ? (costs ? '<button class="main" data-do="cadd">비용 추가</button>' : '') : '<button class="main" data-do="add">장소 추가</button>'}${LOCAL?'':`<button data-do="share">${phone.matches && navigator.share ? '공유' : '링크 복사'}</button>`}<button data-do="set">설정</button>${LOCAL?'<span class="hint">연습 모드: 이 컴퓨터에만 저장돼요</span>':'<button class="text" data-do="logout">로그아웃</button>'}`
     : '<button class="text" data-do="login">편집자 로그인</button>';
   drawMap();
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.tab){ tab = d.tab; sel = null; way = null; lastFit = ''; render(); }
+  if (d.tab){ if (phone.matches && (d.tab === 'cost') !== (tab === 'cost')) sheet(d.tab === 'cost' ? 2 : 1); tab = d.tab; sel = null; way = null; lastFit = ''; render(); $('list').scrollTop = 0; }
+  else if (d.scope){ scope = d.scope; render(); }
+  else if (d.cost) openCost(costs.items.find(i => i.id === d.cost));
+  else if (d.do === 'cadd') openCost(null);
+  else if (d.do === 'cset'){ $('cpeople').value = costs.people; $('cfamily').value = costs.family; $('crate').value = costs.rate; $('cnote').value = costs.note; $('cset').showModal(); }
   else if (d.pick) pick(d.pick);
   else if (d.way) openWay(trip.places.find(p => p.id === d.way));
   else if (d.edit) openEdit(trip.places.find(p => p.id === d.edit));
@@ -452,11 +531,14 @@ $('simport').onclick = () => $('file').click();
 $('file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   let t; try { t = JSON.parse(await f.text()); if (!Array.isArray(t.places)) throw 0; } catch { return toast('일정 파일이 아니에요.'); }
-  if (trip.places.length && !$('simport').dataset.ok){ $('simport').dataset.ok = 1; setTimeout(() => delete $('simport').dataset.ok, 15000); return toast('지금 일정을 덮어써요. 괜찮으면 파일을 한 번 더 골라 주세요.'); }
   tab = null; sel = null;
-  if (await save({...t, mapsKey: t.mapsKey || trip.mapsKey})){ $('set').close(); document.body.append($('toast')); toast('일정을 불러왔어요.'); }
+  const inFile = new Set(t.places.map(p => p.id)), mine = trip.places.filter(p => !inFile.has(p.id));   // 직접 추가한 장소는 남긴다
+  const {costs: c, ...plan} = t;
+  if (!await save({...plan, places: [...plan.places, ...mine], mapsKey: trip.mapsKey})) return;
+  const ok = !c || await saveCosts({...c, items: [...c.items, ...(costs?.items || []).filter(x => !c.items.some(y => y.id === x.id))]});
+  if (ok){ $('set').close(); document.body.append($('toast')); toast(c ? '일정과 비용을 불러왔어요.' : '일정을 불러왔어요.'); }
 };
-$('sexport').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({...trip, mapsKey:''}, null, 1)], {type:'application/json'})); a.download = '여행일정.json'; a.click(); };
+$('sexport').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({...trip, mapsKey:'', ...(costs ? {costs} : {})}, null, 1)], {type:'application/json'})); a.download = '여행일정.json'; a.click(); };
 $('srelink').onclick = async () => {
   const to = newToken();
   try { unsub?.(); await store.move(to, trip); $('set').close(); go(to); toast('새 링크를 만들었어요. 링크 복사로 다시 보내 주세요.'); }
@@ -475,9 +557,9 @@ function watch(){
 }
 function go(id){ token = id; history.replaceState(null, '', '#' + id); sel = null; watch(); }
 async function onUser(u){
-  canEdit = false;
+  canEdit = false; costs = null;
   if (u) try {
-    const mine = await store.mine(); canEdit = true;
+    const mine = await store.mine(); canEdit = true; await loadCosts();
     if (!token || (!trip && !mine.some(m => m.id === token))){
       const id = mine[0]?.id || newToken();
       if (!mine.length){ token = id; await store.save({...EMPTY}); }
@@ -488,7 +570,7 @@ async function onUser(u){
 }
 try {
   store = await openStore();
-  if (LOCAL){ canEdit = true; trip = clean(store.load() || EMPTY); render(); if (!trip.places.length) openSet(); }
+  if (LOCAL){ canEdit = true; trip = clean(store.load() || EMPTY); await loadCosts(); render(); if (!trip.places.length) openSet(); }
   else {
     const h = location.hash.slice(1); token = /^[a-f0-9]{32}$/.test(h) ? h : '';
     if (token) watch(); else gate('여행 지도', '받은 링크로 들어오면 일정과 지도가 보여요.', true);
