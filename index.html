@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c8281e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0AQMAAAAHA5RxAAAABlBMVEX////IKB5tLIdPAAAB0UlEQVR42u1XO07EMBB947VECoRyhNxkczSXHIOjbEnJDUhJmZUoNijsUOTjGcfBDlCwUlKs109Pk5nn57FDjNhzNog/O77jN4KfyfkJeZ8T7i4Rn3dAF4vzDKCKxCHAB/JxPgHgYxmnBwBe4m8AgHqBN+JX4icAQBvmwwPh0Af5XNXg44w8DvGpIJepc6vS8ngTjCbgtYn4U100zkelp7oYuo5UnnP91zx+D4B68SLBfzgIX4GZmfkC4MjNPG+Nl7NG6QX1ccjhPuY3o15mtFyzgJ5ivUgKL8QqJuttgHKwYfPbfVep/fJ/+0Mjt9dP41TD0pzmktf4oy8a4I6ZARyVTwbL8SJ+OQN1GP8qXC1xdnjP9icAvOApyqceC74FwFbsy4Q+JswvwSfhasV3wtU56zU11DLAq2A0Aa/O7EtdoRrR3G9tUIdJ6LGWP2kZ0v50Sp40v9b+SvIrJZvHy5Xza0W3UTjOvmdaJWc6T7Popt/zScmc0QeclFngtdquf98nSylzWmd0hWgoGff5tXNkjR89pwZB7ab+7IScOfxayJzDr4TMOfxSyCzvjV3Bm76PLG07p4zZxie78Rx8zOCP/Z6ZmV/935b278Qdv0H8C6B5sFpueYuqAAAAAElFTkSuQmCC">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0AQMAAAAHA5RxAAAABlBMVEX////IKB5tLIdPAAAB0UlEQVR42u1XO07EMBB947VECoRyhNxkczSXHIOjbEnJDUhJmZUoNijsUOTjGcfBDlCwUlKs109Pk5nn57FDjNhzNog/O77jN4KfyfkJeZ8T7i4Rn3dAF4vzDKCKxCHAB/JxPgHgYxmnBwBe4m8AgHqBN+JX4icAQBvmwwPh0Af5XNXg44w8DvGpIJepc6vS8ngTjCbgtYn4U100zkelp7oYuo5UnnP91zx+D4B68SLBfzgIX4GZmfkC4MjNPG+Nl7NG6QX1ccjhPuY3o15mtFyzgJ5ivUgKL8QqJuttgHKwYfPbfVep/fJ/+0Mjt9dP41TD0pzmktf4oy8a4I6ZARyVTwbL8SJ+OQN1GP8qXC1xdnjP9icAvOApyqceC74FwFbsy4Q+JswvwSfhasV3wtU56zU11DLAq2A0Aa/O7EtdoRrR3G9tUIdJ6LGWP2kZ0v50Sp40v9b+SvIrJZvHy5Xza0W3UTjOvmdaJWc6T7Popt/zScmc0QeclFngtdquf98nSylzWmd0hWgoGff5tXNkjR89pwZB7ab+7IScOfxayJzDr4TMOfxSyCzvjV3Bm76PLG07p4zZxie78Rx8zOCP/Z6ZmV/935b278Qdv0H8C6B5sFpueYuqAAAAAElFTkSuQmCC">
+<meta name="robots" content="noindex,nofollow">
+<title>여행 지도</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light;--ink:#1d1a18;--sub:#6b625c;--line:#e6dfd8;--bg:#fff;--red:#c8281e;--soft:#fbeeeb}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:grid;grid-template-columns:400px minmax(0,1fr);background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.main{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button.text{border:0;background:none;padding:0 8px;color:var(--sub);font-size:14px}
+button.text:hover{color:var(--ink);text-decoration:underline}
+:focus-visible{outline:3px solid #f0a59f;outline-offset:1px}
+aside{display:flex;flex-direction:column;height:100dvh;border-right:1px solid var(--line)}
+header{background:var(--red);color:#fff;padding:20px 20px 16px}
+h1{margin:0;font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+header p{margin:4px 0 0;font-size:15px}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;border-bottom:1px solid var(--line);flex:none}
+#tabs button{flex:none;font-size:14px;border-radius:22px}
+#tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#list{flex:1;overflow-y:auto;padding:4px 0 20px}
+#list h2{font-size:15px;margin:18px 20px 4px}
+.item{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.item.on{background:var(--soft)}
+.num{width:32px;height:32px;border-radius:50%;color:#fff;font-weight:700;font-size:15px;display:grid;place-items:center}
+.pick{all:unset;cursor:pointer;display:block;width:100%}
+.pick:focus-visible{outline:3px solid #f0a59f}
+.pick b{font-size:17px;display:block;line-height:1.3}
+.pick time{font-size:14px;font-weight:600;color:var(--red)}
+.zh{font-size:14px;color:var(--sub)}
+.memo{margin:4px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.memoin{display:block;width:100%;margin-top:8px;padding:10px 12px;border:1px solid #cfc6be;border-radius:10px;font-size:16px}.memorow{margin-top:8px}
+.acts{display:flex;flex-wrap:wrap;margin-left:-8px}
+.acts a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;font-size:14px;color:var(--sub)}
+.empty{padding:28px 20px;color:var(--sub)}
+footer{border-top:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+main{position:relative;height:100dvh;background:#e9e5e0}
+#gmap,#frame{position:absolute;inset:0;width:100%;height:100%;border:0}
+#find{position:absolute;z-index:5;top:12px;right:12px;display:flex;gap:6px;width:min(360px,calc(100% - 24px))}
+#find input{flex:1;height:46px;border:0;border-radius:10px;padding:0 14px;box-shadow:0 1px 6px #0004;background:#fff}
+#find button{box-shadow:0 1px 6px #0004;border:0;min-height:46px}
+#way{position:absolute;z-index:6;left:12px;right:12px;bottom:28px;margin:auto;max-width:560px;background:#fff;border-radius:14px;box-shadow:0 2px 14px #0005;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#way span{flex:1 1 100%;font-size:15px;font-weight:600}
+#way button[aria-pressed=true]{background:var(--ink);color:#fff}
+#me{position:absolute;z-index:5;left:12px;bottom:28px;box-shadow:0 1px 6px #0004;border:0}
+.pin{min-width:32px;height:32px;padding:0 6px;border-radius:16px;border:2px solid #fff;color:#fff;font:700 15px Pretendard,sans-serif;display:grid;place-items:center;box-shadow:0 1px 5px #0007}
+.pin.on{transform:scale(1.3)}
+.dot{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px #1a73e855}
+dialog{border:0;border-radius:16px;padding:20px;width:min(520px,calc(100vw - 24px));max-height:92dvh;overflow:auto}
+dialog::backdrop{background:#0007}
+dialog h2{margin:0 0 12px;font-size:21px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 0}
+label input,label textarea,label select{display:block;width:100%;margin-top:4px;min-height:46px;padding:9px 12px;border:1px solid #cfc6be;border-radius:10px;font-weight:400;font-size:16px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.row .sp{flex:1}
+.hint{font-size:14px;color:var(--sub);margin:6px 0 0}
+#prev{width:100%;height:220px;border:0;border-radius:10px;margin-top:10px;background:#eee}
+#hits button{display:block;width:100%;text-align:left;margin-top:6px;padding:8px 12px}
+#hits small{display:block;color:var(--sub)}
+#gate{position:fixed;inset:0;z-index:20;background:var(--red);color:#fff;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}
+#gate h1{font-size:34px}#gate p{margin:0;max-width:30em}
+#gate button{color:var(--ink)}
+#toast{position:fixed;z-index:50;left:50%;bottom:32px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;max-width:calc(100vw - 32px);width:max-content;font-size:15px}
+#grip{display:none}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(max-width:800px){
+ html,body{overflow:hidden;overscroll-behavior:none}
+ body{grid-template:minmax(0,1fr) var(--sheet,56dvh)/minmax(0,1fr)}
+ main{grid-row:1;height:auto;overflow:hidden}
+ aside{grid-row:2;height:auto;min-height:0;border:0;position:relative;z-index:8;overflow:hidden;background:#fff}
+ body:not(.drag){transition:grid-template-rows .22s ease-out}
+ .drag main{pointer-events:none}.drag iframe{pointer-events:none}
+ #grip{display:block;position:absolute;inset:0 0 auto;height:52px;min-height:0;width:100%;border:0;border-radius:0;background:none;touch-action:none;cursor:grab;z-index:2;padding:0}
+ #grip::before{content:"";position:absolute;top:6px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#fff9}
+ header{flex:none;padding:16px 16px 8px;display:flex;align-items:baseline;gap:10px}
+ h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header p{margin:0;font-size:14px;flex:none}
+ #tabs{padding:8px 12px;scrollbar-width:none}#tabs button{padding:0 13px}
+ #list{overscroll-behavior:contain;padding-bottom:12px}.item{padding:10px 16px}
+ .acts{gap:2px}.acts>*{padding:0 9px}
+ footer{flex:none;flex-wrap:nowrap;padding:6px 12px calc(6px + env(safe-area-inset-bottom));overflow-x:auto}footer>*{flex:none}footer .hint{flex:1;margin:0;font-size:13px;line-height:1.3}
+ footer:not(:has(.main)){padding-block:0 env(safe-area-inset-bottom)}
+ #find{top:calc(6px + env(safe-area-inset-top));left:8px;right:8px;width:auto}#find input,#find button{box-shadow:none}
+ main:has(#find:not([hidden])) :is(#frame,#gmap){top:calc(58px + env(safe-area-inset-top));height:calc(100% - 58px - env(safe-area-inset-top))}
+ #way{left:0;right:0;bottom:0;border-radius:0;max-width:none;box-shadow:none;padding:6px 10px;gap:4px}
+ #way span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#way button{flex:1;padding:0 4px;font-size:14px}
+ main:has(#way:not([hidden])) #frame{height:calc(100% - 82px)}
+ #me{bottom:26px}
+ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;padding:calc(16px + env(safe-area-inset-top)) 16px 0}
+ dialog form{min-height:100%;display:flex;flex-direction:column}
+ dialog .row:last-child{position:sticky;bottom:0;margin-top:auto;background:#fff;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+ #prev{height:180px;flex:none}#toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){body{transition:none!important}}
+</style>
+</head>
+<body>
+<aside>
+  <button id="grip" aria-label="일정 창 크기 바꾸기"></button>
+  <header><h1 id="title">여행 지도</h1><p id="dates"></p></header>
+  <div id="tabs"></div>
+  <div id="list"></div>
+  <footer id="foot"></footer>
+</aside>
+<main>
+  <iframe id="frame" title="구글 지도" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <div id="gmap" hidden></div>
+  <form id="find"><input id="findq" type="search" placeholder="지도에서 검색 (예: 시먼역 카페)" aria-label="지도에서 검색"><button>검색</button></form>
+  <button id="me" hidden>내 위치</button>
+  <div id="way" hidden></div>
+</main>
+
+<dialog id="edit"><form id="editf">
+  <h2 id="edith">장소 추가</h2>
+  <label>구글 지도에서 찾을 이름<input id="eq" required placeholder="예: 鼎泰豐 信義店, Ximen Station" autocomplete="off"></label>
+  <p class="hint">영어나 한자 이름이 가장 정확해요. PC 구글 지도의 긴 주소를 붙여 넣어도 돼요.</p>
+  <div class="row"><button type="button" id="echeck">지도에서 확인</button></div>
+  <div id="hits"></div>
+  <iframe id="prev" title="위치 미리보기" hidden></iframe>
+  <label>표시할 이름<input id="ename" placeholder="비워 두면 위 이름을 그대로 써요"></label>
+  <label>현지어 이름 (기사님께 보여주기용)<input id="ezh"></label>
+  <label>날짜<select id="eday"></select></label>
+  <div class="two"><label>시작 시간<input id="etime" type="time"></label><label>끝나는 시간<input id="eend" type="time"></label></div>
+  <label>메모<textarea id="ememo" rows="3"></textarea></label>
+  <div class="row"><button type="button" id="edel">삭제</button><span class="sp"></span><button type="button" data-close>취소</button><button class="main">저장</button></div>
+</form></dialog>
+
+<dialog id="set"><form id="setf">
+  <h2>설정</h2>
+  <label>여행 이름<input id="stitle" required></label>
+  <div class="two"><label>시작일<input id="sstart" type="date" required></label><label>종료일<input id="send" type="date" required></label></div>
+  <label>구글 지도 API 키 (선택)<input id="skey" autocomplete="off" spellcheck="false" placeholder="AIza..."></label>
+  <p class="hint">넣으면 모든 장소가 번호 핀으로 한 지도에 뜨고 내 위치도 보여요. 비워 두면 기본 지도를 써요.</p>
+  <div class="row"><button type="button" id="simport">일정 파일 불러오기</button><button type="button" id="sexport">일정 파일로 저장</button><button type="button" id="srelink">공유 링크 새로 만들기</button></div>
+  <p class="hint" id="relinkhint">새로 만들면 예전 링크로는 더 이상 볼 수 없어요.</p>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+  <div class="row"><span class="sp"></span><button type="button" data-close>취소</button><button class="main">저장</button></div>
+</form></dialog>
+
+<div id="gate" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<script type="module">
+/* ── Firebase 웹 설정. 공개돼도 되는 값이며, 편집 권한은 Firestore 규칙이 막는다. ── */
+const FIREBASE = {
+  apiKey: "AIzaSyBX_yxlzdbkenuCF7ktbyhgjbptWeMVTIc",
+  authDomain: "todolist-2026-7e8fc.firebaseapp.com",
+  projectId: "todolist-2026-7e8fc",
+  storageBucket: "todolist-2026-7e8fc.firebasestorage.app",
+  messagingSenderId: "134858585891",
+  appId: "1:134858585891:web:794038ca3d9dcba4087e96"
+};
+const COLORS = ['#c8281e','#0b6e8a','#b35c00','#6a3fa0','#2c6e3f','#a8326e','#3b4fb8'];
+const NONE = '#5c5550';
+const LOCAL = location.protocol === 'file:';      // 파일을 그냥 열면 이 컴퓨터에만 저장하는 연습 모드
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const EMPTY = {title:'우리 여행', start:'', end:'', mapsKey:'', places:[]};
+
+let trip = null, token = '', canEdit = false, tab = null, sel = null, way = null, store = null, unsub = null, editing = null, picked = null, memoing = null, draft = '';
+
+/* ── 공통 ── */
+let toastT;
+function toast(m){ (document.querySelector('dialog[open]') || document.body).append($('toast')); $('toast').textContent = m; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 4500); }
+function ymd(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function days(){
+  if (!trip?.start || !trip?.end) return [];
+  const [y,m,d] = trip.start.split('-').map(Number), out = [];
+  for (let i = 0; i < 31; i++){ const k = ymd(new Date(y, m-1, d+i)); if (k > trip.end) break; out.push(k); }
+  return out;
+}
+function dayLabel(k){ const [y,m,d] = k.split('-').map(Number); return `${m}/${d}(${'일월화수목금토'[new Date(y,m-1,d).getDay()]})`; }
+function color(p){ const i = days().indexOf(p.day); return i < 0 ? NONE : COLORS[i % COLORS.length]; }
+function ofDay(k){ return trip.places.filter(p => k === 'none' ? !days().includes(p.day) : p.day === k).sort((a,b) => (a.time||'99').localeCompare(b.time||'99')); }
+function groups(){ return [...days(), 'none'].map(k => [k, ofDay(k)]); }
+function shown(){ return tab === 'all' ? groups().flatMap(g => g[1]) : ofDay(tab); }
+function numberOf(p){ return ofDay(days().includes(p.day) ? p.day : 'none').indexOf(p) + 1; }
+const query = p => p.q || p.name;
+const span = p => p.time && p.end ? `${p.time}~${p.end}` : p.time || (p.end ? `~${p.end}` : '');
+
+/* ── 휴대폰: 일정 창 올리고 내리기 ── */
+const phone = matchMedia('(max-width:800px)');
+let level = 1;                                   // 0 지도 크게, 1 반반, 2 일정 크게
+const heights = () => [$('grip').parentElement.querySelector('header').offsetHeight + $('tabs').offsetHeight, innerHeight * .56, innerHeight - Math.min(60, innerHeight * .08)];
+function sheet(n){ level = n; document.body.style.setProperty('--sheet', Math.round(heights()[n]) + 'px'); }
+{
+  const g = $('grip'); let y0 = null, h0, moved;
+  g.onpointerdown = e => { y0 = e.clientY; h0 = $('grip').parentElement.offsetHeight; moved = false; document.body.classList.add('drag'); g.setPointerCapture(e.pointerId); };
+  g.onpointermove = e => {
+    if (y0 == null || (!moved && Math.abs(e.clientY - y0) < 6)) return;
+    moved = true;
+    const hs = heights(); document.body.style.setProperty('--sheet', Math.max(hs[0], Math.min(hs[2], h0 + y0 - e.clientY)) + 'px');
+  };
+  g.onpointerup = g.onpointercancel = e => {
+    if (y0 == null) return; const dy = y0 - e.clientY, h = h0 + dy; y0 = null; document.body.classList.remove('drag');
+    if (!moved) return;
+    const hs = heights(); let n = hs.reduce((a, v, i) => Math.abs(v - h) < Math.abs(hs[a] - h) ? i : a, 0);
+    if (n === level && Math.abs(dy) > 40) n = Math.max(0, Math.min(2, level + Math.sign(dy)));
+    sheet(n);
+  };
+  g.onclick = () => { if (!moved) sheet(level === 1 ? 2 : 1); moved = false; };
+  addEventListener('resize', () => { if (phone.matches && document.activeElement?.id !== 'memoin') sheet(level); });
+}
+
+/* ── 저장소 ── */
+async function openStore(){
+  if (LOCAL) return {
+    save: async t => localStorage.setItem('trip-map', JSON.stringify(t)),
+    load: () => { try { return JSON.parse(localStorage.getItem('trip-map')); } catch { return null; } }
+  };
+  const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const [A, U, F] = await Promise.all(['app','auth','firestore'].map(n => import(`${V}firebase-${n}.js`)));
+  const app = A.initializeApp(FIREBASE), auth = U.getAuth(app), db = F.getFirestore(app);
+  const ref = id => F.doc(db, 'trips', id);
+  return {
+    save: t => F.setDoc(ref(token), {...t, updated: Date.now()}),
+    watch: (id, ok, bad) => F.onSnapshot(ref(id), s => ok(s.exists() ? s.data() : null), bad),
+    login: () => U.signInWithPopup(auth, new U.GoogleAuthProvider()),
+    logout: () => U.signOut(auth),
+    onUser: fn => U.onAuthStateChanged(auth, fn),
+    mine: async () => (await F.getDocs(F.collection(db, 'trips'))).docs.map(d => ({id:d.id, updated:d.data().updated||0})).sort((a,b) => b.updated - a.updated),
+    move: async (to, t) => { const b = F.writeBatch(db); b.set(ref(to), {...t, updated: Date.now()}); b.delete(ref(token)); await b.commit(); }
+  };
+}
+const newToken = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2,'0')).join('');
+const clean = t => ({...EMPTY, ...t, places: (Array.isArray(t?.places) ? t.places : []).map(p => ({
+  id: String(p.id || newToken().slice(0,8)), name: String(p.name||''), q: String(p.q||''), zh: String(p.zh||''), day: String(p.day||''), time: String(p.time||''), end: String(p.end||''), memo: String(p.memo||''),
+  lat: Number.isFinite(p.lat) ? p.lat : null, lng: Number.isFinite(p.lng) ? p.lng : null }))});
+async function save(next){
+  const before = trip; trip = clean(next); render();
+  try { await store.save(trip); return true; }
+  catch (e){ console.error(e); trip = before; render(); toast('저장하지 못했어요. 로그인 상태와 Firestore 규칙을 확인해 주세요.'); return false; }
+}
+
+/* ── 지도: 기본(임베드) ── */
+const EMB = 'https://maps.google.com/maps?hl=ko&output=embed&';
+function embed(params){ const u = EMB + new URLSearchParams(params); if ($('frame').src !== u) $('frame').src = u; }
+function embedRoute(stops, mode){
+  const e = s => encodeURIComponent(s);
+  const u = `${EMB}saddr=${e(stops[0])}&daddr=${stops.slice(1).map(e).join('+to:')}${mode ? '&dirflg=' + mode : ''}`;
+  if ($('frame').src !== u) $('frame').src = u;
+}
+
+/* ── 지도: API 키 ── */
+let G = null, map = null, info = null, pins = [], lines = [], extra = [], meDot = null, keyTried = '', lastFit = '';
+function loadGoogle(key){
+  keyTried = key;
+  window.gm_authFailure = () => { G = null; map = null; toast('구글 지도 API 키가 거부돼서 기본 지도로 보여드려요.'); drawMap(); };
+  window.__gmReady = async () => {
+    try { await Promise.all(['maps','marker','places'].map(l => google.maps.importLibrary(l))); } catch (e){ console.error(e); return; }
+    G = google.maps;
+    map = new G.Map($('gmap'), {center:{lat:25.0421,lng:121.5081}, zoom:12, mapId:'DEMO_MAP_ID', gestureHandling:'greedy', mapTypeControl:false, streetViewControl:true, fullscreenControl:false});
+    info = new G.InfoWindow(); lastFit = ''; drawMap();
+  };
+  const s = document.createElement('script');
+  s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&language=ko&loading=async&callback=__gmReady`;
+  s.onerror = () => toast('구글 지도를 불러오지 못해서 기본 지도로 보여드려요.');
+  document.head.append(s);
+}
+function pin(text, bg, cls = 'pin'){ const d = document.createElement('div'); d.className = cls; d.textContent = text; if (bg) d.style.background = bg; return d; }
+function bubble(p, anchor){
+  const d = document.createElement('div'); d.style.cssText = 'font:15px/1.45 Pretendard,sans-serif;max-width:240px;color:#1d1a18';
+  const b = document.createElement('b'); b.textContent = p.name; d.append(b);
+  for (const t of [span(p), p.zh, p.memo]) if (t){ const l = document.createElement('div'); l.textContent = t; d.append(l); }
+  info.setContent(d); info.open({map, anchor});
+}
+async function search(q, n = 8){
+  const {places} = await G.places.Place.searchByText({textQuery:q, fields:['displayName','location','formattedAddress'], maxResultCount:n, language:'ko', locationBias: map.getBounds() || undefined});
+  return places.map(x => ({name:x.displayName, addr:x.formattedAddress, lat:x.location.lat(), lng:x.location.lng()}));
+}
+function drawMap(){
+  if (!trip) return;
+  if (trip.mapsKey && !keyTried) loadGoogle(trip.mapsKey);
+  const useG = !!map && !way;
+  $('gmap').hidden = !useG; $('frame').hidden = useG; $('me').hidden = !useG; $('find').hidden = !!way;
+  drawWay();
+  if (way) return;
+  const ps = shown(), cur = trip.places.find(p => p.id === sel);
+  if (!useG){
+    if (cur) embed({q: query(cur), z: 16});
+    else if (ps.length > 1) embedRoute(ps.slice(0,10).map(query));
+    else embed(ps.length ? {q: query(ps[0]), z: 15} : {q: 'Ximen Station, Taipei', z: 14});
+    return;
+  }
+  pins.forEach(m => m.map = null); lines.forEach(l => l.setMap(null)); pins = []; lines = [];
+  info.close();
+  const box = new G.LatLngBounds();
+  for (const [k, g] of groups()){
+    const pts = g.filter(p => ps.includes(p) && p.lat != null);
+    for (const p of pts){
+      const c = pin(numberOf(p), color(p)); if (p.id === sel) c.classList.add('on');
+      const m = new G.marker.AdvancedMarkerElement({map, position:{lat:p.lat,lng:p.lng}, content:c, title:p.name, gmpClickable:true, zIndex: p.id === sel ? 99 : 1});
+      m.addListener('click', () => pick(p.id));
+      pins.push(m); box.extend(m.position);
+      if (p.id === sel) bubble(p, m);
+    }
+    if (k !== 'none' && pts.length > 1) lines.push(new G.Polyline({map, path: pts.map(p => ({lat:p.lat,lng:p.lng})), strokeColor: color(pts[0]), strokeOpacity:.65, strokeWeight:3}));
+  }
+  if (cur?.lat != null){ map.panTo({lat:cur.lat,lng:cur.lng}); if (map.getZoom() < 15) map.setZoom(15); lastFit = ''; }
+  else { const f = tab + pins.length; if (pins.length && f !== lastFit){ lastFit = f; map.fitBounds(box, 70); } }
+}
+
+/* ── 길찾기 ── */
+const MODES = [['r','대중교통'],['w','도보'],['d','자동차']];
+function openWay(p){
+  const g = ofDay(days().includes(p.day) ? p.day : 'none'), i = g.indexOf(p);
+  const from = g[i-1] || trip.places.find(x => x !== p);
+  way = {to:p.id, from: from?.id, mode:'r'}; drawMap();
+  if (phone.matches && level !== 1) sheet(1);
+}
+function drawWay(){
+  $('way').hidden = !way; if (!way) return;
+  const a = trip.places.find(p => p.id === way.from), b = trip.places.find(p => p.id === way.to);
+  if (!a || !b){ way = null; $('way').hidden = true; toast('출발지로 쓸 다른 장소가 필요해요.'); return drawMap(); }
+  $('way').innerHTML = `<span>${esc(a.name)} → ${esc(b.name)}</span>${MODES.map(([m,l]) => `<button data-mode="${m}" aria-pressed="${m===way.mode}">${l}</button>`).join('')}<button data-mode="">닫기</button>`;
+  embedRoute([query(a), query(b)], way.mode);
+}
+$('way').onclick = e => { const m = e.target.dataset.mode; if (m == null) return; if (m) way.mode = m; else way = null; drawMap(); };
+
+/* ── 화면 ── */
+function pick(id){ sel = sel === id ? null : id; way = null; if (sel && phone.matches && level !== 1) sheet(1); render(); document.querySelector('.item.on')?.scrollIntoView({block:'nearest'}); }
+function row(p){
+  return `<div class="item ${p.id===sel?'on':''}"><div class="num" style="background:${color(p)}">${numberOf(p)}</div><div>
+  <button class="pick" data-pick="${esc(p.id)}">${span(p)?`<time>${esc(span(p))}</time>`:''}<b>${esc(p.name)}</b>${p.zh?`<span class="zh">${esc(p.zh)}</span>`:''}</button>
+  ${canEdit && memoing===p.id ? `<textarea class="memoin" id="memoin" rows="4" aria-label="${esc(p.name)} 메모" placeholder="예: 웨이팅 있음, 현금만 가능">${esc(draft)}</textarea><div class="row memorow"><button class="main" data-memosave="${esc(p.id)}">메모 저장</button><button data-do="memocancel">취소</button></div>` : p.memo?`<p class="memo">${esc(p.memo)}</p>`:''}
+  <div class="acts"><button class="text" data-way="${esc(p.id)}">가는 길</button><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query(p))}" target="_blank" rel="noopener">앱으로 열기</a>${canEdit?`<button class="text" data-memo="${esc(p.id)}">${p.memo?'메모 수정':'메모 쓰기'}</button><button class="text" data-edit="${esc(p.id)}">편집</button>`:''}</div></div></div>`;
+}
+function render(){
+  if (!trip) return;
+  const ds = days();
+  if (tab == null || !['all','none',...ds].includes(tab)){ const t = ymd(new Date()); tab = ds.includes(t) ? t : ds.reduce((a,k) => ofDay(k).length > ofDay(a).length ? k : a, ds[0] || 'all'); }
+  document.title = trip.title; $('title').textContent = trip.title;
+  $('dates').textContent = ds.length ? `${dayLabel(ds[0])} ~ ${dayLabel(ds.at(-1))}` : '';
+  $('tabs').innerHTML = [['all','전체'], ...ds.map(k => [k, dayLabel(k)]), ['none','날짜 미정']].map(([k,l]) => `<button data-tab="${k}" aria-pressed="${k===tab}">${l}</button>`).join('');
+  const gs = tab === 'all' ? groups().filter(g => g[1].length) : [[tab, ofDay(tab)]];
+  $('list').innerHTML = gs.some(g => g[1].length)
+    ? gs.map(([k,g]) => `${tab==='all'?`<h2>${k==='none'?'날짜 미정':dayLabel(k)}</h2>`:''}${g.map(row).join('')}`).join('')
+    : `<p class="empty">아직 넣은 장소가 없어요.${canEdit?' 아래 장소 추가를 눌러 보세요.':''}</p>`;
+  $('foot').innerHTML = canEdit
+    ? `<button class="main" data-do="add">장소 추가</button>${LOCAL?'':`<button data-do="share">${phone.matches && navigator.share ? '공유' : '링크 복사'}</button>`}<button data-do="set">설정</button>${LOCAL?'<span class="hint">연습 모드: 이 컴퓨터에만 저장돼요</span>':'<button class="text" data-do="logout">로그아웃</button>'}`
+    : '<button class="text" data-do="login">편집자 로그인</button>';
+  drawMap();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.tab){ tab = d.tab; sel = null; way = null; lastFit = ''; render(); }
+  else if (d.pick) pick(d.pick);
+  else if (d.way) openWay(trip.places.find(p => p.id === d.way));
+  else if (d.edit) openEdit(trip.places.find(p => p.id === d.edit));
+  else if (d.memo){ memoing = d.memo; draft = trip.places.find(p => p.id === d.memo).memo; if (phone.matches) sheet(2); render(); $('memoin')?.focus(); $('memoin')?.closest('.item').scrollIntoView({block:'start'}); }
+  else if (d.memosave) saveMemo(d.memosave);
+  else if (d.do === 'memocancel'){ memoing = null; render(); }
+  else if (d.do === 'add') openEdit(null);
+  else if (d.do === 'set') openSet();
+  else if (d.do === 'share') share();
+  else if (d.do === 'login') login();
+  else if (d.do === 'logout') store.logout();
+  else if ('close' in d) b.closest('dialog').close();
+});
+document.addEventListener('input', e => { if (e.target.id === 'memoin') draft = e.target.value; });
+async function saveMemo(id){
+  const text = draft.trim(); memoing = null;
+  if (!await save({...trip, places: trip.places.map(p => p.id === id ? {...p, memo: text} : p)})){ memoing = id; draft = text; render(); }
+}
+$('find').onsubmit = async e => {
+  e.preventDefault(); const q = $('findq').value.trim();
+  extra.forEach(m => m.map = null); extra = [];
+  if (!q){ sel = null; return drawMap(); }
+  if (!map) return embed({q: /대만|타이|taiwan|taipei/i.test(q) ? q : q + ' Taipei', z: 15});
+  try {
+    const hits = await search(q); if (!hits.length) return toast('검색 결과가 없어요.');
+    const box = new G.LatLngBounds();
+    for (const h of hits){
+      const m = new G.marker.AdvancedMarkerElement({map, position:h, content:pin(h.name.slice(0,14), '#1d1a18'), title:h.name, gmpClickable:true});
+      m.addListener('click', () => bubble({name:h.name, memo:h.addr}, m)); extra.push(m); box.extend(h);
+    }
+    map.fitBounds(box, 70);
+  } catch (err){ console.error(err); toast('검색하지 못했어요. Places API (New)가 켜져 있는지 확인해 주세요.'); }
+};
+$('me').onclick = () => navigator.geolocation?.getCurrentPosition(p => {
+  const at = {lat:p.coords.latitude, lng:p.coords.longitude};
+  if (meDot) meDot.map = null;
+  meDot = new G.marker.AdvancedMarkerElement({map, position:at, content:pin('', '', 'dot'), title:'내 위치'}); map.panTo(at); map.setZoom(16);
+}, () => toast('위치 권한을 허용해 주세요.'), {enableHighAccuracy:true});
+
+/* ── 장소 편집 ── */
+function openEdit(p){
+  editing = p; picked = p?.lat != null ? {lat:p.lat, lng:p.lng, q:query(p)} : null;
+  $('edith').textContent = p ? '장소 편집' : '장소 추가'; $('edel').hidden = !p;
+  $('eday').innerHTML = days().map(k => `<option value="${k}">${dayLabel(k)}</option>`).join('') + '<option value="">날짜 미정</option>';
+  $('eq').value = p ? query(p) : ''; $('ename').value = p?.name || ''; $('ezh').value = p?.zh || ''; $('etime').value = p?.time || ''; $('eend').value = p?.end || ''; $('ememo').value = p?.memo || '';
+  $('eday').value = p ? (days().includes(p.day) ? p.day : '') : (days().includes(tab) ? tab : '');
+  $('hits').innerHTML = ''; $('prev').hidden = true; $('edit').showModal();
+}
+function fromUrl(s){
+  if (!/^https?:\/\//.test(s)) return null;
+  const c = s.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/) || s.match(/@(-?[\d.]+),(-?[\d.]+)/), n = s.match(/\/place\/([^/@?]+)/);
+  let name = ''; try { name = n ? decodeURIComponent(n[1].replace(/\+/g,' ')) : ''; } catch {}
+  return c || name ? {lat: c ? +c[1] : null, lng: c ? +c[2] : null, name} : {bad:true};
+}
+function readUrl(){
+  const u = fromUrl($('eq').value.trim()); if (!u) return true;
+  if (u.bad){ toast('짧은 공유 주소는 읽을 수 없어요. 장소 이름을 적어 주세요.'); return false; }
+  $('eq').value = u.name || `${u.lat},${u.lng}`; picked = u.lat != null ? {lat:u.lat, lng:u.lng, q:$('eq').value} : null; return true;
+}
+$('echeck').onclick = async () => {
+  if (!$('eq').value.trim() || !readUrl()) return;
+  const q = $('eq').value.trim();
+  if (!map){ $('prev').hidden = false; $('prev').src = EMB + new URLSearchParams({q, z:16}); return; }
+  try {
+    const hits = await search(q, 5);
+    $('hits').innerHTML = hits.length ? hits.map((h,i) => `<button type="button" data-hit="${i}">${esc(h.name)}<small>${esc(h.addr)}</small></button>`).join('') : '<p class="hint">결과가 없어요.</p>';
+    $('hits').onclick = e => { const b = e.target.closest('[data-hit]'); if (!b) return; const h = hits[b.dataset.hit]; $('eq').value = h.name; if (!$('ename').value) $('ename').value = h.name; picked = {...h, q:h.name}; $('hits').innerHTML = `<p class="hint">선택: ${esc(h.name)}</p>`; };
+  } catch (e){ console.error(e); toast('검색하지 못했어요. Places API (New)가 켜져 있는지 확인해 주세요.'); }
+};
+$('editf').onsubmit = async e => {
+  e.preventDefault(); if (!readUrl()) return;
+  if ($('etime').value && $('eend').value && $('eend').value < $('etime').value) return toast('끝나는 시간이 시작 시간보다 빨라요.');
+  const q = $('eq').value.trim(); let at = picked?.q === q ? picked : null;
+  if (!at && map) try { at = (await search(q, 1))[0]; } catch {}
+  const p = {id: editing?.id || newToken().slice(0,8), q, name: $('ename').value.trim() || q, zh: $('ezh').value.trim(), day: $('eday').value, time: $('etime').value, end: $('eend').value, memo: $('ememo').value.trim(), lat: at?.lat ?? null, lng: at?.lng ?? null};
+  const places = editing ? trip.places.map(x => x.id === p.id ? p : x) : [...trip.places, p];
+  tab = p.day || 'none'; sel = p.id;
+  if (await save({...trip, places})){ $('edit').close(); document.body.append($('toast')); if (map && p.lat == null) toast('위치를 못 찾아 핀은 없어요. 이름을 바꿔 다시 확인해 보세요.'); }
+};
+let delArmed = false;
+$('edel').onclick = async () => {
+  if (!delArmed){ delArmed = true; $('edel').textContent = '한 번 더 누르면 삭제'; setTimeout(() => { delArmed = false; $('edel').textContent = '삭제'; }, 3000); return; }
+  const id = editing.id; sel = null; if (await save({...trip, places: trip.places.filter(p => p.id !== id)})) $('edit').close();
+};
+
+/* ── 설정 ── */
+function openSet(){ $('stitle').value = trip.title; $('sstart').value = trip.start; $('send').value = trip.end; $('skey').value = trip.mapsKey; $('srelink').hidden = $('relinkhint').hidden = LOCAL; $('set').showModal(); }
+$('setf').onsubmit = async e => {
+  e.preventDefault(); const key = $('skey').value.trim(), changed = key !== trip.mapsKey;
+  if ($('send').value < $('sstart').value) return toast('종료일이 시작일보다 빨라요.');
+  if (await save({...trip, title:$('stitle').value.trim(), start:$('sstart').value, end:$('send').value, mapsKey:key})){ $('set').close(); if (changed) location.reload(); }
+};
+$('simport').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let t; try { t = JSON.parse(await f.text()); if (!Array.isArray(t.places)) throw 0; } catch { return toast('일정 파일이 아니에요.'); }
+  if (trip.places.length && !$('simport').dataset.ok){ $('simport').dataset.ok = 1; setTimeout(() => delete $('simport').dataset.ok, 15000); return toast('지금 일정을 덮어써요. 괜찮으면 파일을 한 번 더 골라 주세요.'); }
+  tab = null; sel = null;
+  if (await save({...t, mapsKey: t.mapsKey || trip.mapsKey})){ $('set').close(); document.body.append($('toast')); toast('일정을 불러왔어요.'); }
+};
+$('sexport').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({...trip, mapsKey:''}, null, 1)], {type:'application/json'})); a.download = '여행일정.json'; a.click(); };
+$('srelink').onclick = async () => {
+  const to = newToken();
+  try { unsub?.(); await store.move(to, trip); $('set').close(); go(to); toast('새 링크를 만들었어요. 링크 복사로 다시 보내 주세요.'); }
+  catch (e){ console.error(e); watch(); toast('새 링크를 만들지 못했어요.'); }
+};
+async function share(){ const u = location.href.split('#')[0] + '#' + token; if (phone.matches && navigator.share) try { return await navigator.share({title:trip.title, url:u}); } catch (e){ if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(u); toast('링크를 복사했어요. 이 링크를 받은 사람은 볼 수만 있어요.'); } catch { toast(u); } }
+
+/* ── 시작 ── */
+function gate(h, p, btn){ $('gate').hidden = !h; if (h) $('gate').innerHTML = `<h1>${h}</h1><p>${p}</p>${btn ? '<button data-do="login">편집자 로그인</button>' : ''}`; }
+async function login(){ try { await store.login(); } catch (e){ console.error(e); if (!/closed|cancel/.test(e.code)) toast(`로그인하지 못했어요. (${e.code || e.message})`); } }
+function watch(){
+  unsub?.(); gate('불러오는 중', '잠시만 기다려 주세요.');
+  unsub = store.watch(token, t => { if (!t){ trip = null; return gate('링크를 확인해 주세요', '주소가 바뀌었거나 잘못된 링크예요. 보내 준 사람에게 새 링크를 받아 주세요.', !canEdit); } trip = clean(t); gate(); render(); },
+    e => { console.error(e); gate('일정을 열 수 없어요', 'Firestore 규칙이 게시됐는지 확인해 주세요.', true); });
+}
+function go(id){ token = id; history.replaceState(null, '', '#' + id); sel = null; watch(); }
+async function onUser(u){
+  canEdit = false;
+  if (u) try {
+    const mine = await store.mine(); canEdit = true;
+    if (!token || (!trip && !mine.some(m => m.id === token))){
+      const id = mine[0]?.id || newToken();
+      if (!mine.length){ token = id; await store.save({...EMPTY}); }
+      return go(id);
+    }
+  } catch (e){ console.error(e); canEdit = false; toast('이 계정에는 편집 권한이 없어요.'); }
+  if (trip) render(); else if (!token) gate('여행 지도', '받은 링크로 들어오면 일정과 지도가 보여요.', true);
+}
+try {
+  store = await openStore();
+  if (LOCAL){ canEdit = true; trip = clean(store.load() || EMPTY); render(); if (!trip.places.length) openSet(); }
+  else {
+    const h = location.hash.slice(1); token = /^[a-f0-9]{32}$/.test(h) ? h : '';
+    if (token) watch(); else gate('여행 지도', '받은 링크로 들어오면 일정과 지도가 보여요.', true);
+    store.onUser(onUser);
+    addEventListener('hashchange', () => { const n = location.hash.slice(1); if (/^[a-f0-9]{32}$/.test(n) && n !== token) go(n); });
+  }
+} catch (e){ console.error(e); gate('연결하지 못했어요', '인터넷 연결을 확인하고 새로고침해 주세요.'); }
+</script>
+</body>
+</html>
